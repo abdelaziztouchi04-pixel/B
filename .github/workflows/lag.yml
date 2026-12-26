@@ -1,4 +1,4 @@
-name: ETH lag study
+name: Price calibration study
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: eth-lag-study
+  group: eth-calibration
 
 jobs:
   study:
@@ -27,7 +27,7 @@ jobs:
           path: lag_cache
           key: lag-cache-${{ github.run_id }}
           restore-keys: lag-cache-
-      - run: python lag_study.py
+      - run: python calib_study.py
         env:
           DAYS: ${{ inputs.days }}
       - uses: actions/cache/save@v4
@@ -38,5 +38,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lag-results
-          path: lag_results/
+          name: calib-results
+          path: calib_results/
