@@ -1,0 +1,42 @@
+name: ETH lag study
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "عدد الأيام الكاملة"
+        default: "30"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eth-lag-study
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q numpy pandas
+      - uses: actions/cache/restore@v4
+        with:
+          path: lag_cache
+          key: lag-cache-${{ github.run_id }}
+          restore-keys: lag-cache-
+      - run: python lag_study.py
+        env:
+          DAYS: ${{ inputs.days }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: lag_cache
+          key: lag-cache-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lag-results
+          path: lag_results/
